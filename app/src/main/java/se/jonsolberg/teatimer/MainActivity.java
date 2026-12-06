@@ -41,6 +41,11 @@ public class MainActivity extends Activity {
     };
 
     @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(ThemePref.wrap(base));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
@@ -69,6 +74,7 @@ public class MainActivity extends Activity {
         findViewById(R.id.beer).setOnClickListener(v -> openUrl("https://ko-fi.com/jonsolberg"));
         findViewById(R.id.github).setOnClickListener(v -> openUrl("https://github.com/jonsolberg/tea-timer"));
         findViewById(R.id.site).setOnClickListener(v -> openUrl("https://jonsolberg.se:8080/"));
+        setupTheme();
         findViewById(R.id.minus).setOnClickListener(v -> {
             TimerController.adjust(this, -30_000);
             render();
@@ -287,5 +293,26 @@ public class MainActivity extends Activity {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
         } catch (android.content.ActivityNotFoundException ignored) { }
+    }
+
+    /** Auto, light or dark: the chosen one is filled; a change redraws the app at once. */
+    private void setupTheme() {
+        String cur = ThemePref.get(this);
+        int[] ids = {R.id.themeAuto, R.id.themeLight, R.id.themeDark};
+        String[] modes = {ThemePref.AUTO, ThemePref.LIGHT, ThemePref.DARK};
+        for (int i = 0; i < ids.length; i++) {
+            Button b = findViewById(ids[i]);
+            boolean on = modes[i].equals(cur);
+            b.setBackgroundResource(on ? R.drawable.btn_primary : R.drawable.btn_text);
+            b.setTextColor(getColor(on ? R.color.on_accent : R.color.text));
+            b.setTypeface(null, on ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+            final String mode = modes[i];
+            b.setOnClickListener(v -> {
+                if (mode.equals(ThemePref.get(this))) return;
+                v.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
+                ThemePref.set(this, mode);
+                recreate();
+            });
+        }
     }
 }

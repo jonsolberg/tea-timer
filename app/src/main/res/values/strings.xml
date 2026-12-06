@@ -46,4 +46,8 @@
     <string name="beer">❤️ Support me on Ko-fi</string>
     <string name="about_github">Source and help on GitHub</string>
     <string name="about_copyright">© 2026 Jon Solberg · free software under GPL v3</string>
+    <string name="theme">Theme</string>
+    <string name="theme_auto">Auto</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
 </resources>
