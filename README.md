@@ -13,6 +13,7 @@ A small Android tea timer (Android 8.0+). English and Swedish UI, follows the ph
 - −30 s / +30 s during or before a brew
 - Keeps running when the app is closed: countdown in the notification, alert with sound and vibration when done
 - Screen stays on while the timer runs
+- Auto, light or dark theme
 
 | Tea | Time | Water |
 |---|---|---|
