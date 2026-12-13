@@ -43,18 +43,29 @@ class PickList extends WatchUi.View {
         dc.clear();
 
         var t = Theme.top(h);
-        var titleY = (t > 0) ? h * (t + 0.03) : h * 0.15;
+        var titleY = (t > 0) ? h * (t + 0.03) : h * 0.13;
         Theme.fitText(dc, titleY, title, [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY], Theme.accent);
 
         var n = labels.size();
         if (n == 0) {
             return;
         }
-        // the chosen row in the middle, one row above and one below
-        var cy = (t > 0) ? h * (t + 0.97) / 2 : h * 0.5;
-        var row = (t > 0) ? h * (0.97 - t) / 3.2 : h * 0.24;
         var small = [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY];
         var big = [Graphics.FONT_MEDIUM, Graphics.FONT_SMALL, Graphics.FONT_TINY];
+        if (t > 0) {
+            // Instinct: little room below the sub-screen - just the chosen tea
+            var y0 = h * (t + 0.2);
+            Theme.fitText(dc, y0, labels[index], big, Theme.fg);
+            if (subs != null && subs[index] != null) {
+                Theme.fitText(dc, y0 + h * 0.17, subs[index], small, Theme.accent);
+            }
+            Theme.fitText(dc, h * 0.9, (index + 1).toString() + "/" + n.toString(), [Graphics.FONT_XTINY], Theme.dim);
+            return;
+        }
+
+        // the chosen row in the middle, one row above and one below
+        var cy = h * 0.55;
+        var row = h * 0.23;
 
         if (index > 0) {
             Theme.fitText(dc, cy - row, labels[index - 1], small, Theme.dim);
