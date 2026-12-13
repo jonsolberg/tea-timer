@@ -1,0 +1,22 @@
+<strings>
+    <string id="AppName">Tea Timer</string>
+    <string id="TeaWhite">White tea</string>
+    <string id="TeaGreen">Green tea</string>
+    <string id="TeaSencha">Sencha</string>
+    <string id="TeaJasmine">Jasmine tea</string>
+    <string id="TeaOolong">Oolong</string>
+    <string id="TeaBlack">Black tea</string>
+    <string id="TeaEarlGrey">Earl Grey</string>
+    <string id="TeaDarjeeling">Darjeeling</string>
+    <string id="TeaPuerh">Pu-erh</string>
+    <string id="TeaRooibos">Rooibos</string>
+    <string id="TeaHerbal">Herbal tea</string>
+    <string id="TeaCustom">Custom</string>
+    <string id="HintReady">START: brew · UP/DOWN ±30 s</string>
+    <string id="HintRunning">START: pause · UP/DOWN ±30 s</string>
+    <string id="HintPaused">Paused · START: go on</string>
+    <string id="Ready">Your tea is ready</string>
+    <string id="StopTimer">Stop the timer?</string>
+    <string id="ResetTime">Default time</string>
+    <string id="Changed">changed</string>
+</strings>

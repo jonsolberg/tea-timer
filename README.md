@@ -1,6 +1,6 @@
-# Tea Timer (Android)
+# Tea Timer
 
-A small Android tea timer (Android 8.0+). English and Swedish UI, follows the phone's language.
+A small tea timer for Android (8.0+) and Garmin watches. English and Swedish UI, follows the phone's language.
 
 <p align="center">
   <img src="docs/screenshot-ready.png" width="260" alt="Tea Timer with black tea selected, ready to start">
@@ -37,6 +37,12 @@ Defaults live in `app/src/main/java/se/jonsolberg/teatimer/Tea.java`.
 **[Download the latest APK](https://github.com/jonsolberg/tea-timer/releases/latest/download/TeaTimer.apk)** · [all releases](https://github.com/jonsolberg/tea-timer/releases)
 
 To install the APK, allow your browser or file manager to *install unknown apps* when Android asks.
+
+## Tea Timer for Garmin
+
+The same teas, times and temperatures on Garmin watches (fenix, epix, Forerunner, Venu, Instinct …), in `garmin/`. Pick a tea and press START; UP/DOWN add or take 30 s (before brewing this changes the tea's saved time, MENU restores it). The watch buzzes and beeps when the tea is ready. Keep the app open while the tea steeps.
+
+Download [TeaTimer-fenix7.prg](https://github.com/jonsolberg/tea-timer/releases/latest/download/TeaTimer-fenix7.prg) and copy it to the watch's `GARMIN/APPS` folder over USB. The *Garmin* workflow builds it, plus `TeaTimer.iq` for the Connect IQ Store, and needs the secrets `GARMIN_USERNAME`, `GARMIN_PASSWORD` and `CIQ_DEVELOPER_KEY_B64`.
 
 ## Building the APK
 

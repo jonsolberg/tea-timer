@@ -1,0 +1,22 @@
+<strings>
+    <string id="AppName">Tea Timer</string>
+    <string id="TeaWhite">Vitt te</string>
+    <string id="TeaGreen">Grönt te</string>
+    <string id="TeaSencha">Sencha</string>
+    <string id="TeaJasmine">Jasminte</string>
+    <string id="TeaOolong">Oolong</string>
+    <string id="TeaBlack">Svart te</string>
+    <string id="TeaEarlGrey">Earl Grey</string>
+    <string id="TeaDarjeeling">Darjeeling</string>
+    <string id="TeaPuerh">Pu-erh</string>
+    <string id="TeaRooibos">Rooibos</string>
+    <string id="TeaHerbal">Örtte</string>
+    <string id="TeaCustom">Egen tid</string>
+    <string id="HintReady">START: brygg · UPP/NER ±30 s</string>
+    <string id="HintRunning">START: paus · UPP/NER ±30 s</string>
+    <string id="HintPaused">Paus · START: fortsätt</string>
+    <string id="Ready">Ditt te är klart</string>
+    <string id="StopTimer">Stoppa timern?</string>
+    <string id="ResetTime">Standardtid</string>
+    <string id="Changed">ändrad</string>
+</strings>
