@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Tea Timer</string>
     <string name="choose_tea">Choose your tea</string>
-    <string name="long_press_hint">Tap to select · long-press to change its time</string>
+    <string name="long_press_hint">Tap to choose · hold to change its time</string>
     <string name="start">Start</string>
     <string name="pause">Pause</string>
     <string name="resume">Resume</string>
@@ -44,10 +44,26 @@
     <string name="tea_custom">Custom</string>
     <string name="beer_text">Tea Timer is free and has no ads. If it makes your tea better, you can support me.</string>
     <string name="beer">❤️ Support me on Ko-fi</string>
-    <string name="about_github">Source and help on GitHub</string>
     <string name="about_copyright">© 2026 Jon Solberg · free software under GPL v3</string>
     <string name="theme">Theme</string>
     <string name="theme_auto">Auto</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+    <string name="more_options">More options</string>
+    <string name="language">Language</string>
+    <string name="language_phone">Phone language</string>
+    <string name="about">About</string>
+    <string name="close">Close</string>
+    <string name="ok">OK</string>
+    <string name="version">Version %1$s</string>
+    <string name="update_ask_title">Check for new versions?</string>
+    <string name="update_ask_text">The app can let you know when a new version is out. It asks GitHub at most once a day and sends nothing about you.</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="update_title">Version %1$s is available</string>
+    <string name="update_text">Download the new version and open the file to install it over this one. Your settings are kept.</string>
+    <string name="download">Download</string>
+    <string name="later">Later</string>
+    <string name="dont_check">Don\'t check again</string>
+    <string name="long_press_custom">Your own time</string>
 </resources>

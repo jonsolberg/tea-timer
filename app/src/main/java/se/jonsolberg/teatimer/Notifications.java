@@ -24,15 +24,20 @@ final class Notifications {
     private Notifications() {
     }
 
+    /** Texts in the language chosen in the app (or the phone's). */
+    private static Context t(Context c) {
+        return ThemePref.wrap(c);
+    }
+
     static void ensureChannels(Context c) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
 
         NotificationChannel running = new NotificationChannel(CH_RUNNING,
-                c.getString(R.string.channel_running), NotificationManager.IMPORTANCE_LOW);
+                t(c).getString(R.string.channel_running), NotificationManager.IMPORTANCE_LOW);
         running.setShowBadge(false);
 
         NotificationChannel ready = new NotificationChannel(CH_READY,
-                c.getString(R.string.channel_ready), NotificationManager.IMPORTANCE_HIGH);
+                t(c).getString(R.string.channel_ready), NotificationManager.IMPORTANCE_HIGH);
         ready.enableVibration(true);
         ready.setVibrationPattern(new long[]{0, 600, 400, 600, 400, 600});
         AudioAttributes audio = new AudioAttributes.Builder()
@@ -42,7 +47,7 @@ final class Notifications {
         ready.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), audio);
 
         NotificationChannel alarm = new NotificationChannel(CH_ALARM,
-                c.getString(R.string.channel_alarm), NotificationManager.IMPORTANCE_HIGH);
+                t(c).getString(R.string.channel_alarm), NotificationManager.IMPORTANCE_HIGH);
         alarm.setSound(null, null);
         alarm.enableVibration(false);
         alarm.setBypassDnd(true);
@@ -55,14 +60,14 @@ final class Notifications {
         ensureChannels(c);
         Notification.Action cancel = new Notification.Action.Builder(
                 Icon.createWithResource(c, R.drawable.ic_stop),
-                c.getString(R.string.cancel),
+                t(c).getString(R.string.cancel),
                 TimerController.cancelPI(c)).build();
 
         Notification n = new Notification.Builder(c, CH_RUNNING)
                 .setSmallIcon(R.drawable.ic_stat_tea)
                 .setColor(c.getColor(R.color.accent))
-                .setContentTitle(c.getString(tea.nameRes))
-                .setContentText(c.getString(R.string.steeping))
+                .setContentTitle(t(c).getString(tea.nameRes))
+                .setContentText(t(c).getString(R.string.steeping))
                 .setWhen(endAt)
                 .setShowWhen(true)
                 .setUsesChronometer(true)
@@ -88,14 +93,14 @@ final class Notifications {
 
         Notification.Action stop = new Notification.Action.Builder(
                 Icon.createWithResource(c, R.drawable.ic_stop),
-                c.getString(R.string.stop_alarm), stopPI).build();
+                t(c).getString(R.string.stop_alarm), stopPI).build();
 
         return new Notification.Builder(c, CH_ALARM)
                 .setSmallIcon(R.drawable.ic_stat_tea)
                 .setColor(c.getColor(R.color.accent))
                 .setColorized(true)
-                .setContentTitle(c.getString(R.string.ready_title))
-                .setContentText(c.getString(R.string.ready_text, c.getString(tea.nameRes)))
+                .setContentTitle(t(c).getString(R.string.ready_title))
+                .setContentText(t(c).getString(R.string.ready_text, t(c).getString(tea.nameRes)))
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setOngoing(true)
@@ -112,8 +117,8 @@ final class Notifications {
         Notification n = new Notification.Builder(c, CH_READY)
                 .setSmallIcon(R.drawable.ic_stat_tea)
                 .setColor(c.getColor(R.color.accent))
-                .setContentTitle(c.getString(R.string.ready_title))
-                .setContentText(c.getString(R.string.ready_text, c.getString(tea.nameRes)))
+                .setContentTitle(t(c).getString(R.string.ready_title))
+                .setContentText(t(c).getString(R.string.ready_text, t(c).getString(tea.nameRes)))
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setAutoCancel(true)
                 .setContentIntent(TimerController.openPI(c))
@@ -128,8 +133,8 @@ final class Notifications {
         Notification n = new Notification.Builder(c, CH_ALARM)
                 .setSmallIcon(R.drawable.ic_stat_tea)
                 .setColor(c.getColor(R.color.accent))
-                .setContentTitle(c.getString(R.string.ready_title))
-                .setContentText(c.getString(R.string.ready_text, c.getString(tea.nameRes)))
+                .setContentTitle(t(c).getString(R.string.ready_title))
+                .setContentText(t(c).getString(R.string.ready_text, t(c).getString(tea.nameRes)))
                 .setAutoCancel(true)
                 .setOnlyAlertOnce(true)
                 .setContentIntent(TimerController.openPI(c))

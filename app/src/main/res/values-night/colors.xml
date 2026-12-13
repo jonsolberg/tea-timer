@@ -10,4 +10,5 @@
     <color name="muted">#FFA89C8E</color>
     <color name="ripple">#33FFFFFF</color>
     <color name="icon_bg">#FF3B2A1E</color>
+    <color name="card_raised">#FF352D27</color>
 </resources>

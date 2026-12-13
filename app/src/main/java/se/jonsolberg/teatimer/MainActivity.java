@@ -2,33 +2,43 @@ package se.jonsolberg.teatimer;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.app.NotificationManager;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
-import android.provider.Settings;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
 import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.NumberPicker;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.util.Locale;
 
+/**
+ * The one screen: app bar (theme, ⋮ menu), timer card and a 3 x 4 grid of teas.
+ *
+ * Part of Tea Timer. Copyright (C) 2026 Jon Solberg
+ * Licensed under the GNU General Public License v3 or later.
+ */
 public class MainActivity extends Activity {
+    private static final int COLUMNS = 3;
+
     private TimerStore store;
-    private TextView teaName, teaTemp, timeText, status;
-    private Button startPause, resetButton;
+    private TextView teaName, teaTemp, timeText, status, snackbar;
+    private Button startPause;
+    private ImageButton resetButton;
     private LinearLayout teaList;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -39,9 +49,11 @@ public class MainActivity extends Activity {
             handler.postDelayed(this, 200);
         }
     };
+    private final Runnable hideSnackbar = () -> snackbar.animate().alpha(0f).setDuration(200)
+            .withEndAction(() -> snackbar.setVisibility(View.GONE));
 
     @Override
-    protected void attachBaseContext(android.content.Context base) {
+    protected void attachBaseContext(Context base) {
         super.attachBaseContext(ThemePref.wrap(base));
     }
 
@@ -60,6 +72,7 @@ public class MainActivity extends Activity {
         startPause = findViewById(R.id.startPause);
         resetButton = findViewById(R.id.reset);
         teaList = findViewById(R.id.teaList);
+        snackbar = findViewById(R.id.snackbar);
 
         startPause.setOnClickListener(v -> {
             if (AlarmService.isRinging()) {
@@ -71,10 +84,6 @@ public class MainActivity extends Activity {
             }
             render();
         });
-        findViewById(R.id.beer).setOnClickListener(v -> openUrl("https://ko-fi.com/jonsolberg"));
-        findViewById(R.id.github).setOnClickListener(v -> openUrl("https://github.com/jonsolberg/tea-timer"));
-        findViewById(R.id.site).setOnClickListener(v -> openUrl("https://jonsolberg.se:8080/"));
-        setupTheme();
         findViewById(R.id.minus).setOnClickListener(v -> {
             TimerController.adjust(this, -30_000);
             render();
@@ -87,6 +96,13 @@ public class MainActivity extends Activity {
             TimerController.reset(this);
             render();
         });
+
+        ImageButton themeBtn = findViewById(R.id.themeBtn);
+        String mode = ThemePref.get(this);
+        themeBtn.setImageResource(ThemePref.DARK.equals(mode) ? R.drawable.ic_theme_dark
+                : ThemePref.LIGHT.equals(mode) ? R.drawable.ic_theme_light : R.drawable.ic_theme_auto);
+        themeBtn.setOnClickListener(this::showThemeMenu);
+        findViewById(R.id.moreBtn).setOnClickListener(this::showMoreMenu);
 
         askForNotificationPermission();
         askForFullScreenPermission();
@@ -105,6 +121,64 @@ public class MainActivity extends Activity {
         handler.removeCallbacks(tick);
     }
 
+    // ---- App bar menus ----
+
+    private void showThemeMenu(View anchor) {
+        String cur = ThemePref.get(this);
+        new TeaMenu(this)
+                .check(R.string.theme_auto, ThemePref.AUTO.equals(cur), () -> applyTheme(ThemePref.AUTO))
+                .check(R.string.theme_light, ThemePref.LIGHT.equals(cur), () -> applyTheme(ThemePref.LIGHT))
+                .check(R.string.theme_dark, ThemePref.DARK.equals(cur), () -> applyTheme(ThemePref.DARK))
+                .showAt(anchor);
+    }
+
+    private void applyTheme(String mode) {
+        if (mode.equals(ThemePref.get(this))) return;
+        ThemePref.set(this, mode);
+        recreate();
+    }
+
+    private void showMoreMenu(View anchor) {
+        new TeaMenu(this)
+                .sub(R.string.language, () -> showLanguageMenu(anchor))
+                .item(R.string.about, this::showAbout)
+                .showAt(anchor);
+    }
+
+    private void showLanguageMenu(View anchor) {
+        String cur = ThemePref.lang(this);
+        new TeaMenu(this)
+                .check(R.string.language_phone, ThemePref.LANG_PHONE.equals(cur),
+                        () -> setLanguage(ThemePref.LANG_PHONE))
+                .check("English", ThemePref.LANG_EN.equals(cur), () -> setLanguage(ThemePref.LANG_EN))
+                .check("Svenska", ThemePref.LANG_SV.equals(cur), () -> setLanguage(ThemePref.LANG_SV))
+                .showAt(anchor);
+    }
+
+    private void setLanguage(String lang) {
+        if (lang.equals(ThemePref.lang(this))) return;
+        ThemePref.setLang(this, lang);
+        // Channel names in the phone's notification settings follow the new language too.
+        Notifications.ensureChannels(this);
+        recreate();
+    }
+
+    private void showAbout() {
+        View v = getLayoutInflater().inflate(R.layout.dialog_about, null);
+        String version = "";
+        try {
+            version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (PackageManager.NameNotFoundException ignored) {
+        }
+        ((TextView) v.findViewById(R.id.aboutVersion)).setText(getString(R.string.version, version));
+        v.findViewById(R.id.beer).setOnClickListener(b -> openUrl("https://ko-fi.com/jonsolberg"));
+        v.findViewById(R.id.github).setOnClickListener(b -> openUrl("https://github.com/jonsolberg/tea-timer"));
+        v.findViewById(R.id.site).setOnClickListener(b -> openUrl("https://jonsolberg.se:8080/"));
+        new TeaDialog(this).view(v).negative(R.string.close, null).show();
+    }
+
+    // ---- Permissions ----
+
     private void askForNotificationPermission() {
         if (Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
@@ -121,26 +195,28 @@ public class MainActivity extends Activity {
         SharedPreferences prefs = getSharedPreferences("ui", MODE_PRIVATE);
         if (prefs.getBoolean("askedFullScreen", false)) return;
         prefs.edit().putBoolean("askedFullScreen", true).apply();
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.fullscreen_title)
-                .setMessage(R.string.fullscreen_text)
-                .setPositiveButton(R.string.fullscreen_allow, (d, w) -> {
+        new TeaDialog(this)
+                .title(R.string.fullscreen_title)
+                .message(R.string.fullscreen_text)
+                .positive(R.string.fullscreen_allow, () -> {
                     try {
                         startActivity(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
                                 Uri.parse("package:" + getPackageName())));
                     } catch (RuntimeException ignored) {
                     }
                 })
-                .setNegativeButton(R.string.not_now, null)
+                .negative(R.string.not_now, null)
                 .show();
     }
+
+    // ---- Timer card ----
 
     private void render() {
         long now = System.currentTimeMillis();
         Tea tea = store.tea();
         teaName.setText(tea.nameRes);
-        teaTemp.setText(tea.temp.isEmpty() ? "" : getString(R.string.water_temp, tea.temp));
-        teaTemp.setVisibility(tea.temp.isEmpty() ? View.GONE : View.VISIBLE);
+        teaTemp.setText(tea.temp.isEmpty() ? getString(R.string.long_press_custom)
+                : getString(R.string.water_temp, tea.temp));
 
         boolean running = store.isRunning();
         long rem = store.remaining(now);
@@ -184,31 +260,44 @@ public class MainActivity extends Activity {
         }
     }
 
+    // ---- Tea grid ----
+
     private void buildTeaList() {
         teaList.removeAllViews();
         LayoutInflater inflater = getLayoutInflater();
         String selected = store.teaId();
-        for (Tea t : Tea.ALL) {
-            View row = inflater.inflate(R.layout.item_tea, teaList, false);
-            ((TextView) row.findViewById(R.id.name)).setText(t.nameRes);
-            ((TextView) row.findViewById(R.id.temp)).setText(t.temp);
-            TextView time = row.findViewById(R.id.time);
-            time.setText(format(store.secondsFor(t) * 1000L));
-            if (store.hasCustom(t) && !t.isCustom()) time.setTextColor(getColor(R.color.accent));
-            row.setBackgroundResource(t.id.equals(selected)
-                    ? R.drawable.tea_item_selected : R.drawable.tea_item);
-            row.setOnClickListener(v -> onTeaTapped(t));
-            row.setOnLongClickListener(v -> {
+        LinearLayout row = null;
+        for (int i = 0; i < Tea.ALL.length; i++) {
+            if (i % COLUMNS == 0) {
+                row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                teaList.addView(row, new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+            }
+            Tea t = Tea.ALL[i];
+            View tile = inflater.inflate(R.layout.item_tea, row, false);
+            boolean on = t.id.equals(selected);
+            TextView name = tile.findViewById(R.id.name);
+            name.setText(t.nameRes);
+            if (on) name.setTypeface(null, android.graphics.Typeface.BOLD);
+            TextView info = tile.findViewById(R.id.info);
+            String time = format(store.secondsFor(t) * 1000L);
+            info.setText(t.temp.isEmpty() ? time : time + " · " + t.temp);
+            if (store.hasCustom(t) && !t.isCustom()) info.setTextColor(getColor(R.color.accent));
+            tile.setBackgroundResource(on ? R.drawable.tea_item_selected : R.drawable.tea_item);
+            tile.setOnClickListener(v -> onTeaTapped(t));
+            tile.setOnLongClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
                 editTime(t);
                 return true;
             });
-            teaList.addView(row);
+            row.addView(tile);
         }
     }
 
     private void onTeaTapped(Tea t) {
         if (store.isRunning()) {
-            Toast.makeText(this, R.string.switch_blocked, Toast.LENGTH_SHORT).show();
+            showSnackbar(R.string.switch_blocked);
             return;
         }
         if (t.isCustom()) {
@@ -222,7 +311,7 @@ public class MainActivity extends Activity {
 
     private void editTime(Tea t) {
         if (store.isRunning() && t.id.equals(store.teaId())) {
-            Toast.makeText(this, R.string.switch_blocked, Toast.LENGTH_SHORT).show();
+            showSnackbar(R.string.switch_blocked);
             return;
         }
         int current = store.secondsFor(t);
@@ -230,8 +319,6 @@ public class MainActivity extends Activity {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.HORIZONTAL);
         box.setGravity(Gravity.CENTER);
-        int pad = Math.round(16 * getResources().getDisplayMetrics().density);
-        box.setPadding(pad, pad, pad, 0);
 
         NumberPicker minutes = new NumberPicker(this);
         minutes.setMinValue(0);
@@ -248,19 +335,29 @@ public class MainActivity extends Activity {
         seconds.setDisplayedValues(secLabels);
         seconds.setValue((current % 60) / 5);
 
+        if (Build.VERSION.SDK_INT >= 29) {
+            for (NumberPicker p : new NumberPicker[]{minutes, seconds}) {
+                p.setTextColor(getColor(R.color.text));
+                p.setTextSize(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,
+                        22, getResources().getDisplayMetrics()));
+            }
+        }
+
+        int pad = Math.round(16 * getResources().getDisplayMetrics().density);
         TextView colon = new TextView(this);
         colon.setText(":");
         colon.setTextSize(28);
+        colon.setTextColor(getColor(R.color.text));
         colon.setPadding(pad, 0, pad, 0);
 
         box.addView(minutes);
         box.addView(colon);
         box.addView(seconds);
 
-        AlertDialog.Builder b = new AlertDialog.Builder(this)
-                .setTitle(getString(R.string.set_time_for, getString(t.nameRes)))
-                .setView(box)
-                .setPositiveButton(android.R.string.ok, (d, w) -> {
+        TeaDialog d = new TeaDialog(this)
+                .title(getString(R.string.set_time_for, getString(t.nameRes)))
+                .view(box)
+                .positive(R.string.ok, () -> {
                     int secs = Math.max(5, minutes.getValue() * 60 + seconds.getValue() * 5);
                     store.setCustomSeconds(t, secs);
                     if (!store.isRunning() && (t.isCustom() || t.id.equals(store.teaId()))) {
@@ -269,10 +366,10 @@ public class MainActivity extends Activity {
                     buildTeaList();
                     render();
                 })
-                .setNegativeButton(android.R.string.cancel, null);
+                .negative(R.string.cancel, null);
 
         if (!t.isCustom() && store.hasCustom(t)) {
-            b.setNeutralButton(R.string.restore_default, (d, w) -> {
+            d.neutral(R.string.restore_default, () -> {
                 store.clearCustom(t);
                 if (!store.isRunning() && t.id.equals(store.teaId())) {
                     TimerController.select(this, t);
@@ -281,7 +378,19 @@ public class MainActivity extends Activity {
                 render();
             });
         }
-        b.show();
+        d.show();
+    }
+
+    // ---- Helpers ----
+
+    private void showSnackbar(int res) {
+        handler.removeCallbacks(hideSnackbar);
+        snackbar.animate().cancel();
+        snackbar.setText(res);
+        snackbar.setAlpha(0f);
+        snackbar.setVisibility(View.VISIBLE);
+        snackbar.animate().alpha(1f).setDuration(150);
+        handler.postDelayed(hideSnackbar, 2500);
     }
 
     private static String format(long ms) {
@@ -292,27 +401,7 @@ public class MainActivity extends Activity {
     private void openUrl(String url) {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-        } catch (android.content.ActivityNotFoundException ignored) { }
-    }
-
-    /** Auto, light or dark: the chosen one is filled; a change redraws the app at once. */
-    private void setupTheme() {
-        String cur = ThemePref.get(this);
-        int[] ids = {R.id.themeAuto, R.id.themeLight, R.id.themeDark};
-        String[] modes = {ThemePref.AUTO, ThemePref.LIGHT, ThemePref.DARK};
-        for (int i = 0; i < ids.length; i++) {
-            Button b = findViewById(ids[i]);
-            boolean on = modes[i].equals(cur);
-            b.setBackgroundResource(on ? R.drawable.btn_primary : R.drawable.btn_text);
-            b.setTextColor(getColor(on ? R.color.on_accent : R.color.text));
-            b.setTypeface(null, on ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
-            final String mode = modes[i];
-            b.setOnClickListener(v -> {
-                if (mode.equals(ThemePref.get(this))) return;
-                v.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
-                ThemePref.set(this, mode);
-                recreate();
-            });
+        } catch (android.content.ActivityNotFoundException ignored) {
         }
     }
 }

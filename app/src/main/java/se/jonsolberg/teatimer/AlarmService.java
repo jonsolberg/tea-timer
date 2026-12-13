@@ -36,6 +36,11 @@ public class AlarmService extends Service {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable timeout = () -> stopRinging(true);
 
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(ThemePref.wrap(base));
+    }
+
     static boolean isRinging() {
         return ringing;
     }

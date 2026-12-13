@@ -53,10 +53,30 @@ shot 05-ready
 tap_text "Stop alarm" || tap_text "STOP ALARM" || true
 sleep 2
 
-# The bottom of the list: Support and links
+# App bar menus: theme, then ⋮ with language and About
 adb shell am start -n $PKG/.MainActivity; sleep 2
-for i in 1 2 3; do adb shell input swipe 540 1800 540 500 400; sleep 1; done
-shot 06-support
+tap_text "Theme"
+shot 06-theme-menu
+tap_text "Dark"; sleep 2
+shot 07-dark
+tap_text "More options"
+shot 08-more-menu
+tap_text "Language"
+shot 09-language-menu
+adb shell input keyevent KEYCODE_BACK; sleep 1
+tap_text "More options"; tap_text "About"
+shot 10-about
+adb shell input keyevent KEYCODE_BACK; sleep 1
+hold_text "Oolong"
+shot 11-set-time-dark
+adb shell input keyevent KEYCODE_BACK; sleep 1
+
+# Landscape
+adb shell settings put system accelerometer_rotation 0
+adb shell settings put system user_rotation 1; sleep 3
+shot 12-landscape
+adb shell settings put system user_rotation 0; sleep 2
+tap_text "Theme"; tap_text "Auto"
 
 adb logcat -d | grep -E "AndroidRuntime|FATAL" > shots/crashes.txt || true
 exit 0

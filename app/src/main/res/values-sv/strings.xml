@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Tetimer</string>
     <string name="choose_tea">Välj ditt te</string>
-    <string name="long_press_hint">Tryck för att välja · håll inne för att ändra tiden</string>
+    <string name="long_press_hint">Tryck för att välja · håll för att ändra tid</string>
     <string name="start">Starta</string>
     <string name="pause">Pausa</string>
     <string name="resume">Fortsätt</string>
@@ -42,10 +42,26 @@
     <string name="tea_custom">Egen tid</string>
     <string name="beer_text">Tea Timer är gratis och reklamfri. Om den gör ditt te godare får du gärna stödja mig.</string>
     <string name="beer">❤️ Stöd mig via Ko-fi</string>
-    <string name="about_github">Källkod och hjälp på GitHub</string>
     <string name="about_copyright">© 2026 Jon Solberg · fri programvara under GPL v3</string>
     <string name="theme">Tema</string>
     <string name="theme_auto">Auto</string>
     <string name="theme_light">Ljust</string>
     <string name="theme_dark">Mörkt</string>
+    <string name="more_options">Fler alternativ</string>
+    <string name="language">Språk</string>
+    <string name="language_phone">Telefonens språk</string>
+    <string name="about">Om appen</string>
+    <string name="close">Stäng</string>
+    <string name="ok">OK</string>
+    <string name="version">Version %1$s</string>
+    <string name="update_ask_title">Leta efter nya versioner?</string>
+    <string name="update_ask_text">Appen kan säga till när det finns en ny version. Den frågar GitHub högst en gång om dagen och skickar inget om dig.</string>
+    <string name="yes">Ja</string>
+    <string name="no">Nej</string>
+    <string name="update_title">Version %1$s finns</string>
+    <string name="update_text">Ladda ner den nya versionen och öppna filen för att installera den över den här. Dina inställningar sparas.</string>
+    <string name="download">Ladda ner</string>
+    <string name="later">Senare</string>
+    <string name="dont_check">Fråga inte igen</string>
+    <string name="long_press_custom">Din egen tid</string>
 </resources>

@@ -1,7 +1,6 @@
 package se.jonsolberg.teatimer;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
@@ -55,17 +54,16 @@ public final class UpdateChecker {
 
     private static void ask(Activity activity, SharedPreferences prefs, String forced) {
         if (!alive(activity)) return;
-        new AlertDialog.Builder(activity)
-                .setTitle("Check for new versions?")
-                .setMessage("The app can let you know when a new version is out. "
-                        + "It asks GitHub at most once a day and sends nothing about you.")
-                .setPositiveButton("Yes", (d, w) -> {
+        new TeaDialog(activity)
+                .title(R.string.update_ask_title)
+                .message(R.string.update_ask_text)
+                .positive(R.string.yes, () -> {
                     prefs.edit().putBoolean(KEY_ENABLED, true).apply();
                     check(activity, prefs, forced);
                 })
-                .setNegativeButton("No", (d, w) ->
+                .negative(R.string.no, () ->
                         prefs.edit().putBoolean(KEY_ENABLED, false).apply())
-                .setCancelable(false)
+                .cancelable(false)
                 .show();
     }
 
@@ -82,11 +80,10 @@ public final class UpdateChecker {
 
     private static void offer(Activity activity, SharedPreferences prefs, String latest) {
         if (!alive(activity)) return;
-        new AlertDialog.Builder(activity)
-                .setTitle("Version " + latest + " is available")
-                .setMessage("Download the new version and open the file to install it "
-                        + "over this one. Your settings are kept.")
-                .setPositiveButton("Download", (d, w) -> {
+        new TeaDialog(activity)
+                .title(activity.getString(R.string.update_title, latest))
+                .message(R.string.update_text)
+                .positive(R.string.download, () -> {
                     try {
                         activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(
                                 "https://github.com/" + REPO + "/releases/latest/download/" + APK + ".apk")));
@@ -94,8 +91,8 @@ public final class UpdateChecker {
                         // No browser installed
                     }
                 })
-                .setNegativeButton("Later", null)
-                .setNeutralButton("Don't check again", (d, w) ->
+                .negative(R.string.later, null)
+                .neutral(R.string.dont_check, () ->
                         prefs.edit().putBoolean(KEY_ENABLED, false).apply())
                 .show();
     }
