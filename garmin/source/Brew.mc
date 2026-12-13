@@ -174,20 +174,17 @@ class BrewView extends WatchUi.View {
         }
 
         var nameY = (t > 0) ? h * (t + 0.05) : h * 0.24;
-        dc.setColor(Theme.accent, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w / 2, nameY, Graphics.FONT_SMALL, Teas.name(tea),
-            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        Theme.fitText(dc, nameY, Teas.name(tea), [Graphics.FONT_MEDIUM, Graphics.FONT_SMALL, Graphics.FONT_TINY], Theme.accent);
 
-        var midY = (t > 0) ? h * (t + 0.88) / 2 : h * 0.5;
-        dc.setColor(Theme.fg, Graphics.COLOR_TRANSPARENT);
+        var midY = (t > 0) ? h * (t + 0.88) / 2 : h * 0.47;
         if (state == DONE) {
-            dc.drawText(w / 2, midY, Graphics.FONT_MEDIUM, WatchUi.loadResource(Rez.Strings.Ready),
-                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            Theme.fitText(dc, midY, WatchUi.loadResource(Rez.Strings.Ready),
+                [Graphics.FONT_LARGE, Graphics.FONT_MEDIUM, Graphics.FONT_SMALL], Theme.fg);
         } else {
             var ms = remaining();
             var s = (ms + 999) / 1000;   // round up: 0:01 until it is really done
-            dc.drawText(w / 2, midY, Graphics.FONT_NUMBER_HOT, Teas.clock(s),
-                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            Theme.fitText(dc, midY, Teas.clock(s),
+                [Graphics.FONT_NUMBER_THAI_HOT, Graphics.FONT_NUMBER_HOT, Graphics.FONT_NUMBER_MEDIUM], Theme.fg);
         }
 
         var temp = Teas.temp(tea);
@@ -195,9 +192,8 @@ class BrewView extends WatchUi.View {
         if (state == READY && Teas.changed(tea)) {
             line = (temp.equals("") ? "" : temp + " · ") + WatchUi.loadResource(Rez.Strings.Changed);
         }
-        dc.setColor(Theme.dim, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w / 2, (t > 0) ? h * 0.78 : h * 0.72, Graphics.FONT_XTINY, line,
-            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        var y3 = (t > 0) ? h * 0.79 : h * 0.68;
+        Theme.fitText(dc, y3, line, [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY], Theme.dim);
 
         var hint = null;
         if (state == READY) {
@@ -208,8 +204,8 @@ class BrewView extends WatchUi.View {
             hint = Rez.Strings.HintPaused;
         }
         if (hint != null) {
-            dc.drawText(w / 2, (t > 0) ? h * 0.9 : h * 0.83, Graphics.FONT_XTINY, WatchUi.loadResource(hint),
-                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            Theme.fitText(dc, (t > 0) ? h * 0.91 : h * 0.8, WatchUi.loadResource(hint),
+                [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY], Theme.green);
         }
     }
 }

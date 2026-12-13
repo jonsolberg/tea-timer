@@ -12,9 +12,9 @@
     <string id="TeaRooibos">Rooibos</string>
     <string id="TeaHerbal">Örtte</string>
     <string id="TeaCustom">Egen tid</string>
-    <string id="HintReady">START: brygg · UPP/NER ±30 s</string>
-    <string id="HintRunning">START: paus · UPP/NER ±30 s</string>
-    <string id="HintPaused">Paus · START: fortsätt</string>
+    <string id="HintReady">START = brygg</string>
+    <string id="HintRunning">START = paus</string>
+    <string id="HintPaused">Pausad</string>
     <string id="Ready">Ditt te är klart</string>
     <string id="StopTimer">Stoppa timern?</string>
     <string id="ResetTime">Standardtid</string>

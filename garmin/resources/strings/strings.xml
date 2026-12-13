@@ -12,9 +12,9 @@
     <string id="TeaRooibos">Rooibos</string>
     <string id="TeaHerbal">Herbal tea</string>
     <string id="TeaCustom">Custom</string>
-    <string id="HintReady">START: brew · UP/DOWN ±30 s</string>
-    <string id="HintRunning">START: pause · UP/DOWN ±30 s</string>
-    <string id="HintPaused">Paused · START: go on</string>
+    <string id="HintReady">START = brew</string>
+    <string id="HintRunning">START = pause</string>
+    <string id="HintPaused">Paused</string>
     <string id="Ready">Your tea is ready</string>
     <string id="StopTimer">Stop the timer?</string>
     <string id="ResetTime">Default time</string>
