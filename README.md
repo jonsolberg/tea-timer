@@ -5,6 +5,7 @@ A small Android tea timer (Android 8.0+). English and Swedish UI, follows the ph
 <p align="center">
   <img src="docs/screenshot-ready.png" width="260" alt="Tea Timer with black tea selected, ready to start">
   <img src="docs/screenshot-steeping.png" width="260" alt="Tea Timer counting down while the tea steeps">
+  <img src="docs/screenshot-dark.png" width="260" alt="Tea Timer in the dark theme">
 </p>
 
 ## Features
