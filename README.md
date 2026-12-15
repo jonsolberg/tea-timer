@@ -48,7 +48,7 @@ To install the APK, allow your browser or file manager to *install unknown apps*
 
 The same teas, times and temperatures on Garmin watches (fenix, epix, Forerunner, Venu, Instinct …), in `garmin/`. Pick a tea and press START; UP/DOWN add or take 30 s (before brewing this changes the tea's saved time, MENU restores it). The watch buzzes and beeps when the tea is ready. Keep the app open while the tea steeps.
 
-Download [TeaTimer-fenix7.prg](https://github.com/jonsolberg/tea-timer/releases/latest/download/TeaTimer-fenix7.prg) and copy it to the watch's `GARMIN/APPS` folder over USB. The *Garmin* workflow builds it, plus `TeaTimer.iq` for the Connect IQ Store, and needs the secrets `GARMIN_USERNAME`, `GARMIN_PASSWORD` and `CIQ_DEVELOPER_KEY_B64`.
+Get it from the [Connect IQ Store](https://apps.garmin.com/apps/cb12cd83-ab33-411e-a788-3ac206edbfc3). The *Garmin* workflow builds it, plus `TeaTimer.iq` for the Connect IQ Store, and needs the secrets `GARMIN_USERNAME`, `GARMIN_PASSWORD` and `CIQ_DEVELOPER_KEY_B64`.
 
 ## Building the APK
 
